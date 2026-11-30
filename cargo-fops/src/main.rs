@@ -1,4 +1,6 @@
+pub mod inotify;
 mod parser;
+mod watcher;
 
 use std::{
     env, io,
@@ -7,7 +9,10 @@ use std::{
 
 use thiserror::Error;
 
-use crate::parser::{AppArgs, BuildArgs, ParseError};
+use crate::{
+    parser::{AppArgs, BuildArgs, ParseError},
+    watcher::watch,
+};
 
 #[derive(Debug, Error)]
 enum AppError {
@@ -23,6 +28,7 @@ fn main() -> ExitCode {
         .and_then(|args| {
             match args {
                 AppArgs::Build(build_args) => generate(&build_args),
+                AppArgs::Watch(watch_args) => watch(&watch_args),
             }
             .map_err(AppError::Io)
         })

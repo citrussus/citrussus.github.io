@@ -16,8 +16,14 @@ Z    .    .
 
 ## Building and running locally
 
-> Requires x86_64 Linux, `cargo` and `wasm-bindgen`
+> Requires x86_64 Linux, Rust (`cargo`) and `wasm-bindgen-cli`
 
 ```bash
-cargo run -p cargo-fops -- serve --release
+# Build the site
+cargo run -p cargo-fops -- build --release
+
+# Serve the site
+python -m http.server 6767 target/site
+
+# Open http://localhost:6767 in your browser
 ```

@@ -1,6 +1,5 @@
 pub mod event;
 pub mod mask;
-mod poll;
 
 use std::{
     arch::asm,
@@ -9,13 +8,14 @@ use std::{
     fs::File,
     io::{self, Read},
     os::{
-        fd::{AsRawFd, FromRawFd},
+        fd::{AsFd, AsRawFd, FromRawFd},
         unix::ffi::OsStrExt,
     },
     path::Path,
 };
 
-use crate::inotify::{event::InotifyEvent, mask::InotifyMask, poll::poll_for_inotify};
+use crate::inotify::{event::InotifyEvent, mask::InotifyMask};
+use crate::poll::poll_for_read;
 
 #[derive(Debug)]
 pub struct Inotify {
@@ -76,7 +76,7 @@ impl Inotify {
 
     /// Waits for the next batch of inotify events
     pub fn wait_for_events(&mut self) -> io::Result<Vec<InotifyEvent>> {
-        poll_for_inotify(&self.fd)?;
+        poll_for_read(&[self.fd.as_fd()])?;
 
         const BUFSIZE: usize = 2048;
 

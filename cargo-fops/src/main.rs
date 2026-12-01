@@ -1,5 +1,7 @@
 pub mod inotify;
 mod parser;
+pub mod poll;
+mod refresh_server;
 mod watcher;
 
 use std::{
@@ -11,7 +13,7 @@ use thiserror::Error;
 
 use crate::{
     parser::{AppArgs, BuildArgs, ParseError},
-    watcher::watch,
+    watcher::{WatchError, watch},
 };
 
 #[derive(Debug, Error)]
@@ -20,17 +22,16 @@ enum AppError {
     Parse(#[from] ParseError),
     #[error("(io) {0}")]
     Io(#[from] io::Error),
+    #[error("(watch) {0}")]
+    Watch(#[from] WatchError),
 }
 
 fn main() -> ExitCode {
     if let Err(e) = AppArgs::from_args(env::args())
         .map_err(AppError::Parse)
-        .and_then(|args| {
-            match args {
-                AppArgs::Build(build_args) => generate(&build_args),
-                AppArgs::Watch(watch_args) => watch(&watch_args),
-            }
-            .map_err(AppError::Io)
+        .and_then(|args| match args {
+            AppArgs::Build(build_args) => generate(&build_args).map_err(AppError::Io),
+            AppArgs::Watch(watch_args) => watch(&watch_args).map_err(Into::into),
         })
     {
         eprintln!("\x1b[31merror\x1b[0m: {e}");
@@ -41,19 +42,23 @@ fn main() -> ExitCode {
 }
 
 fn generate(build_args: &BuildArgs) -> io::Result<()> {
-    let mut cmd_args = vec!["run"];
+    let mut cmd = Command::new("cargo");
+    cmd.arg("run");
 
     if let Some(p) = build_args.package.as_deref() {
-        cmd_args.push("--package");
-        cmd_args.push(p);
+        cmd.args(["--package", p]);
     }
 
     if build_args.is_release {
-        cmd_args.push("--release");
+        cmd.arg("--release");
     }
 
-    let mut handle = Command::new("cargo").args(&cmd_args).spawn()?;
-    handle.wait()?;
+    let exit_code = cmd.status()?;
+    if !exit_code.success() {
+        return Err(io::Error::other(format!(
+            "cargo exited with exit code {exit_code}"
+        )));
+    }
 
     Ok(())
 }

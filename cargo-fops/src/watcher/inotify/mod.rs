@@ -8,14 +8,13 @@ use std::{
     fs::File,
     io::{self, Read},
     os::{
-        fd::{AsFd, AsRawFd, FromRawFd},
+        fd::{AsRawFd, FromRawFd},
         unix::ffi::OsStrExt,
     },
     path::Path,
 };
 
-use crate::inotify::{event::InotifyEvent, mask::InotifyMask};
-use crate::poll::poll_for_read;
+use crate::watcher::inotify::{event::InotifyEvent, mask::InotifyMask};
 
 #[derive(Debug)]
 pub struct Inotify {
@@ -74,10 +73,31 @@ impl Inotify {
         Ok(wd)
     }
 
-    /// Waits for the next batch of inotify events
-    pub fn wait_for_events(&mut self) -> io::Result<Vec<InotifyEvent>> {
-        poll_for_read(&[self.fd.as_fd()])?;
+    /// Remove a watched file or directory to the inotify instance
+    pub fn unwatch(&mut self, wd: i32) -> io::Result<()> {
+        const INOTIFY_RM_WATCH: u32 = 255;
 
+        let res: i32;
+        unsafe {
+            asm! {
+                "syscall",
+                inlateout("rax") INOTIFY_RM_WATCH => res,
+                in("rdi") self.fd.as_raw_fd(),
+                in("rsi") wd,
+                lateout("rcx") _,
+                lateout("r11") _,
+            }
+        }
+
+        if res < 0 {
+            return Err(io::Error::from_raw_os_error(-res));
+        }
+
+        Ok(())
+    }
+
+    /// Gets the next batch of inotify events
+    pub fn events(&mut self) -> io::Result<Vec<InotifyEvent>> {
         const BUFSIZE: usize = 2048;
 
         let mut events = Vec::<InotifyEvent>::new();
@@ -106,12 +126,18 @@ impl Inotify {
                 let header = InotifyHeader::from_bytes(&buf[start..start + 16].try_into().unwrap());
                 start += 16;
 
-                let name = OsStr::from_bytes(
-                    CStr::from_bytes_until_nul(&buf[start..start + header.len()])
-                        .map_err(|_| io::Error::from(io::ErrorKind::InvalidData))?
-                        .to_bytes(),
-                )
-                .to_os_string();
+                let name = if header.len() == 0 {
+                    None
+                } else {
+                    Some(
+                        OsStr::from_bytes(
+                            CStr::from_bytes_until_nul(&buf[start..start + header.len()])
+                                .map_err(|_| io::Error::from(io::ErrorKind::InvalidData))?
+                                .to_bytes(),
+                        )
+                        .to_os_string(),
+                    )
+                };
                 start += header.len();
 
                 let event = InotifyEvent::new(header.watch_descriptor(), header.mask(), name);
@@ -125,7 +151,7 @@ impl Inotify {
 struct InotifyHeader {
     watch_descriptor: i32,
     mask: InotifyMask,
-    // cookie: u32,
+    _cookie: u32,
     len: u32,
 }
 
@@ -134,18 +160,24 @@ impl InotifyHeader {
         Self {
             watch_descriptor: i32::from_ne_bytes(bytes[0..4].try_into().unwrap()),
             mask: InotifyMask::new(u32::from_ne_bytes(bytes[4..8].try_into().unwrap())),
-            // cookie: u32::from_ne_bytes(bytes[8..12].try_into().unwrap()),
+            _cookie: u32::from_ne_bytes(bytes[8..12].try_into().unwrap()),
             len: u32::from_ne_bytes(bytes[12..16].try_into().unwrap()),
         }
     }
 
-    pub fn watch_descriptor(&self) -> i32 {
+    pub const fn watch_descriptor(&self) -> i32 {
         self.watch_descriptor
     }
-    pub fn mask(&self) -> InotifyMask {
+    pub const fn mask(&self) -> InotifyMask {
         self.mask
     }
-    pub fn len(&self) -> usize {
+    pub const fn len(&self) -> usize {
         self.len as usize
+    }
+}
+
+impl AsRawFd for Inotify {
+    fn as_raw_fd(&self) -> std::os::unix::prelude::RawFd {
+        self.fd.as_raw_fd()
     }
 }

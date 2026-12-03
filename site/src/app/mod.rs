@@ -1,4 +1,8 @@
+mod homepage;
+
 use fops::prelude::*;
+
+use crate::app::homepage::homepage;
 
 fn wrap_headers(subpage: &str, children: impl Into<Component>) -> Element {
     html().c((
@@ -12,19 +16,6 @@ fn wrap_headers(subpage: &str, children: impl Into<Component>) -> Element {
         ]),
         children,
     ))
-}
-
-pub fn homepage() -> impl Into<Component> {
-    body().c([div()
-        .attribute(
-            "style",
-            "margin: 0px auto;width:800px;background-color:#F0A0A0",
-        )
-        .c([
-            h1().c("Hello world!"),
-            p().c("Hello world :3"),
-            p().c("This is another paragraph"),
-        ])])
 }
 
 pub fn app() -> Router {

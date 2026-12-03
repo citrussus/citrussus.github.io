@@ -115,7 +115,7 @@ fn bytes_to_base64(bytes: impl Iterator<Item = u8>) -> Vec<u8> {
 
 #[cfg(test)]
 mod test {
-    use crate::refresh_server::sha1::hash_to_b64;
+    use crate::watcher::refresh_server::sha1::hash_to_b64;
 
     #[test]
     fn wikipedia_examples() {

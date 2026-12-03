@@ -16,7 +16,7 @@ Z    .    .
 
 ## Building and running locally
 
-> Requires x86_64 Linux, Rust (`cargo`) and `wasm-bindgen-cli`
+> Requires x86_64 Linux, `cargo` and `wasm-bindgen-cli`
 
 ```bash
 # Build the site
@@ -34,11 +34,15 @@ python -m http.server 6767 target/site
 - [x] (fops) Basic multi-page HTML generation
 - [x] (cargo-fops) Basic building/running
 - [x] (cargo-fops) Rerun on save
+- [ ] (cargo-fops) Debounce rerunning
 - [ ] (cargo-fops) Reload page on rerun
 - [ ] (fops & cargo-fops) Single-module hydration
 - [ ] (fops) Ergonomic style/class utilities
 - [ ] (fops) CSS Class definitions
 - [ ] (fops) CSS Layer support
+- [ ] (site) Basic site
+- [ ] (fops-ui) Extract common patterns and components
+- [ ] (site) Full site content
 
 ### Pipe Dream
 

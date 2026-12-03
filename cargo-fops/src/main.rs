@@ -1,13 +1,8 @@
-pub mod inotify;
-mod parser;
-pub mod poll;
-mod refresh_server;
-mod watcher;
+pub mod parser;
+pub mod runner;
+pub mod watcher;
 
-use std::{
-    env, io,
-    process::{Command, ExitCode},
-};
+use std::{env, io, process::ExitCode};
 
 use thiserror::Error;
 
@@ -42,18 +37,7 @@ fn main() -> ExitCode {
 }
 
 fn generate(build_args: &BuildArgs) -> io::Result<()> {
-    let mut cmd = Command::new("cargo");
-    cmd.arg("run");
-
-    if let Some(p) = build_args.package.as_deref() {
-        cmd.args(["--package", p]);
-    }
-
-    if build_args.is_release {
-        cmd.arg("--release");
-    }
-
-    let exit_code = cmd.status()?;
+    let exit_code = runner::run(build_args.is_release, build_args.package.as_deref())?;
     if !exit_code.success() {
         return Err(io::Error::other(format!(
             "cargo exited with exit code {exit_code}"

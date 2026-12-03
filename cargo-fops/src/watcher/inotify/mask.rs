@@ -42,7 +42,7 @@ impl InotifyMask {
     /// Self was moved
     pub const MOVE_SELF: Self = Self(0x00000800);
 
-    /// All Events
+    /// All (writable) Events
     pub const ALL: Self = Self::ACCESS
         .union(Self::MODIFY)
         .union(Self::ATTRIB)
@@ -56,12 +56,18 @@ impl InotifyMask {
         .union(Self::DELETE_SELF)
         .union(Self::MOVE_SELF);
 
+    /// File was ignored
+    pub const IGNORED: Self = Self(0x00008000);
+
+    /// Event occurred against dir
+    pub const IS_DIR: Self = Self(0x40000000);
+
     pub const fn new(flags: u32) -> Self {
         Self(flags)
     }
 
     pub const fn contains(self, other: Self) -> bool {
-        self.0 & other.0 != 0
+        self.0 & other.0 == other.0
     }
 
     pub const fn union(self, other: Self) -> Self {

@@ -1,30 +1,30 @@
 use std::ffi::{OsStr, OsString};
 
-use crate::inotify::mask::InotifyMask;
+use crate::watcher::inotify::mask::InotifyMask;
 
 #[derive(Debug)]
 pub struct InotifyEvent {
     watch_descriptor: i32,
     mask: InotifyMask,
-    name: OsString,
+    name: Option<OsString>,
 }
 
 impl InotifyEvent {
-    pub fn name(&self) -> &OsStr {
-        &self.name
+    pub fn name(&self) -> Option<&OsStr> {
+        self.name.as_deref()
     }
 
-    pub fn mask(&self) -> InotifyMask {
+    pub const fn mask(&self) -> InotifyMask {
         self.mask
     }
 
-    pub fn wd(&self) -> i32 {
+    pub const fn wd(&self) -> i32 {
         self.watch_descriptor
     }
 }
 
 impl InotifyEvent {
-    pub fn new(watch_descriptor: i32, mask: InotifyMask, name: OsString) -> Self {
+    pub const fn new(watch_descriptor: i32, mask: InotifyMask, name: Option<OsString>) -> Self {
         Self {
             watch_descriptor,
             mask,

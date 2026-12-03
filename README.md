@@ -34,7 +34,7 @@ python -m http.server 6767 target/site
 - [x] (fops) Basic multi-page HTML generation
 - [x] (cargo-fops) Basic building/running
 - [x] (cargo-fops) Rerun on save
-- [ ] (cargo-fops) Debounce rerunning
+- [x] (cargo-fops) Debounce rerunning
 - [ ] (cargo-fops) Reload page on rerun
 - [ ] (fops & cargo-fops) Single-module hydration
 - [ ] (fops) Ergonomic style/class utilities

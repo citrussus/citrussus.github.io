@@ -35,7 +35,7 @@ python -m http.server 6767 target/site
 - [x] (cargo-fops) Basic building/running
 - [x] (cargo-fops) Rerun on save
 - [x] (cargo-fops) Debounce rerunning
-- [ ] (cargo-fops) Reload page on rerun
+- [x] (cargo-fops) Basic reload page on rerun
 - [ ] (fops & cargo-fops) Single-module hydration
 - [ ] (fops) Ergonomic style/class utilities
 - [ ] (fops) CSS Class definitions
@@ -43,6 +43,9 @@ python -m http.server 6767 target/site
 - [ ] (site) Basic site
 - [ ] (fops-ui) Extract common patterns and components
 - [ ] (site) Full site content
+- [ ] (cargo-fops) Polish reload page on rerun implementation
+- [ ] (cargo-fops) Watch directory discovery
+- [ ] (cargo-fops) Watch directory args
 
 ### Pipe Dream
 

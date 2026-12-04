@@ -1,6 +1,7 @@
 use std::{
-    io::{BufRead, Read},
+    io::{BufRead, Read, Write},
     net::TcpStream,
+    os::fd::AsRawFd,
 };
 
 pub struct TcpBufStream {
@@ -17,11 +18,22 @@ impl TcpBufStream {
             start: 0,
         }
     }
+
+    // Un-consumes the stream
+    pub fn rewind(&mut self, n: usize) {
+        self.start -= n;
+    }
 }
 
 impl Read for TcpBufStream {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-        self.stream.read(buf)
+        let slice = self.fill_buf()?;
+        let n = slice.len().min(buf.len());
+
+        buf[..n].copy_from_slice(&slice[..n]);
+        self.consume(n);
+
+        Ok(n)
     }
 }
 
@@ -37,5 +49,21 @@ impl BufRead for TcpBufStream {
 
     fn consume(&mut self, amount: usize) {
         self.start += amount;
+    }
+}
+
+impl Write for TcpBufStream {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.stream.write(buf)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.stream.flush()
+    }
+}
+
+impl AsRawFd for TcpBufStream {
+    fn as_raw_fd(&self) -> std::os::unix::prelude::RawFd {
+        self.stream.as_raw_fd()
     }
 }

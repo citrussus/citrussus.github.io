@@ -65,7 +65,7 @@ pub fn watch(WatchArgs { package, root, .. }: &WatchArgs) -> Result<(), WatchErr
                 run_debounce.expire()?;
 
                 runner::run(false, package.as_deref())?;
-                // refresh_server.publish_refresh()?;
+                refresh_server.publish_refresh()?;
             } else if id == refresh_sub && revents.is_readable() {
                 for (poll_fd, stream) in refresh_server.handle_incoming()? {
                     let new_id = manager.subscribe(&poll_fd);

@@ -1,9 +1,7 @@
 use std::array;
 
 /// implementation of sha-1 algorithm based on https://en.wikipedia.org/wiki/SHA-1
-pub fn hash_to_b64(s: &str) -> [u8; 28] {
-    let bytes = s.as_bytes();
-
+pub fn hash_to_b64(bytes: &[u8]) -> [u8; 28] {
     // Initialize characters
     let mut h0: u32 = 0x67452301;
     let mut h1: u32 = 0xEFCDAB89;
@@ -120,15 +118,15 @@ mod test {
     #[test]
     fn wikipedia_examples() {
         assert_eq!(
-            hash_to_b64("The quick brown fox jumps over the lazy dog"),
+            hash_to_b64(b"The quick brown fox jumps over the lazy dog"),
             *b"L9ThxnotKPzthJ7hu3bnORuT6xI=",
         );
 
         assert_eq!(
-            hash_to_b64("The quick brown fox jumps over the lazy cog"),
+            hash_to_b64(b"The quick brown fox jumps over the lazy cog"),
             *b"3p8sf9JeGzr60+haC9F9mxANtLM=",
         );
 
-        assert_eq!(hash_to_b64(""), *b"2jmj7l5rSw0yVb/vlWAYkK/YBwk=");
+        assert_eq!(hash_to_b64(b""), *b"2jmj7l5rSw0yVb/vlWAYkK/YBwk=");
     }
 }

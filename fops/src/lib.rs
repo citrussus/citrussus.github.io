@@ -17,6 +17,7 @@
 
 pub mod component;
 pub mod element;
+pub mod refresh;
 pub mod render;
 pub mod router;
 pub mod shorthands;
@@ -25,6 +26,7 @@ pub mod tag;
 pub mod prelude {
     pub use crate::component::Component;
     pub use crate::element::Element;
+    pub use crate::refresh::refresh_script;
     pub use crate::router::Router;
     pub use crate::shorthands::*;
 }

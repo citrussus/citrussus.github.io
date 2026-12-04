@@ -13,6 +13,7 @@ fn wrap_headers(subpage: &str, children: impl Into<Component>) -> Element {
             meta("description", "personal website of a fop"),
             meta("name", "robots.txt").attribute("content", "index, follow"),
             link("canonical", format!("https://fops.rs{subpage}")),
+            refresh_script(),
         ]),
         children,
     ))
